@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#FAF6F8">
+    <title>Isanote</title>
+    <style>
+        /* Temas de Cores Dinâmicos */
+        :root {
+            --bg-app: #FAF6F8;
+            --bg-card: #FFFFFF;
+            --text-dark: #1F1A1D;
+            --text-muted: #857A80;
+            --border-line: #F0E6EC;
+            --accent-pink: #FF6B97;
+            --accent-blue: #6C92FF;
+            --shadow-lux: 0 12px 30px rgba(31, 26, 29, 0.04);
+            --radius-max: 28px;
+            --radius-card: 20px;
+            --radius-pill: 40px;
+            --font-main: system-ui, -apple-system, sans-serif;
+        }
+
+        /* Variações de Temas */
+        body.theme-dark {
+            --bg-app: #121012; --bg-card: #1E1A1D; --text-dark: #F5EFFF; --text-muted: #A3959F; --border-line: #2D272C; --shadow-lux: 0 12px 30px rgba(0,0,0,0.3);
+        }
+        body.theme-pink {
+            --bg-app: #FFF0F3; --bg-card: #FFFFFF; --text-dark: #4A1521; --text-muted: #A37580; --border-line: #FFCCD5;
+        }
+        body.theme-blue {
+            --bg-app: #F0F4FF; --bg-card: #FFFFFF; --text-dark: #0A1931; --text-muted: #657795; --border-line: #D6E4FF;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: var(--font-main); background: var(--bg-app); color: var(--text-dark); min-height: 100vh; padding-bottom: 110px; transition: background 0.3s, color 0.3s; }
+        
+        .premium-header { padding: 28px 24px 16px; display: flex; flex-direction: column; gap: 12px; }
+        .header-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+        .baby-profile { display: flex; align-items: center; gap: 14px; }
+        .baby-avatar { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #FFEBF0, #E8EFFF); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: 2px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .baby-info h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px; }
+        .baby-info p { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+
+        /* Selo de Assinatura Leandro Rocha */
+        .author-badge { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); background: rgba(0, 0, 0, 0.03); padding: 4px 10px; border-radius: var(--radius-pill); border: 1px solid var(--border-line); width: max-content; margin-top: 4px; }
+        body.theme-dark .author-badge { background: rgba(255, 255, 255, 0.05); }
+
+        /* Seletor de Aparência */
+        .theme-selector { display: flex; gap: 8px; background: var(--bg-card); padding: 6px; border-radius: var(--radius-pill); border: 1px solid var(--border-line); width: max-content; margin-left: auto; }
+        .theme-dot { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+        .theme-dot.active { border-color: var(--text-dark); transform: scale(1.1); }
+
+        .stat-banner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 24px 20px; }
+        .stat-mini { background: var(--bg-card); padding: 10px 6px; border-radius: var(--radius-card); text-align: center; box-shadow: var(--shadow-lux); border: 1px solid var(--border-line); }
+        .stat-mini span { font-size: 1.2rem; }
+        .stat-val { font-size: 0.85rem; font-weight: 800; color: var(--text-dark); margin-top: 2px; }
+        .stat-lbl { font-size: 0.6rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+
+        main { padding: 0 20px; max-width: 600px; margin: 0 auto; }
+        .view-pane { display: none; }
+        .view-pane.active { display: block; animation: viewFade 0.3s ease-out; }
+        @keyframes viewFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .lux-card { background: var(--bg-card); border-radius: var(--radius-max); padding: 24px; margin-bottom: 20px; box-shadow: var(--shadow-lux); border: 1px solid var(--border-line); }
+        .lux-card-title { font-size: 1rem; font-weight: 800; color: var(--text-dark); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        .grid-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .opt-btn { display: flex; flex-direction: column; align-items: center; border: none; background: transparent; cursor: pointer; transition: transform 0.2s; }
+        .opt-btn:active { transform: scale(0.92); }
+        .opt-icon-box { width: 56px; height: 56px; border-radius: var(--radius-card); background: var(--bg-app); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; border: 1px solid var(--border-line); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.02)); }
+        .opt-btn p { font-size: 0.72rem; font-weight: 700; color: var(--text-dark); margin-top: 8px; text-align: center; }
+        .opt-btn.selected .opt-icon-box { outline: 2px solid var(--text-dark); outline-offset: 2px; }
+
+        .panel-lux { display: none; background: var(--bg-app); border-radius: var(--radius-card); padding: 20px; margin-top: 24px; border: 1px solid var(--border-line); }
+        .lux-group { margin-bottom: 16px; }
+        .lux-group label { display: block; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; }
+        .lux-group input, .lux-group select { width: 100%; padding: 14px; border: 1px solid var(--border-line); border-radius: var(--radius-card); font-size: 0.95rem; background: var(--bg-card); color: var(--text-dark); outline: none; font-weight: 600; }
+        
+        .selector-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .selector-item { background: var(--bg-card); border: 1px solid var(--border-line); padding: 8px 16px; border-radius: var(--radius-pill); font-size: 0.78rem; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+        .selector-item.active { background: var(--text-dark); color: white; }
+
+        .btn-submit { width: 100%; padding: 16px; border: none; border-radius: var(--radius-pill); font-size: 0.95rem; font-weight: 800; color: white; background: linear-gradient(135deg, #FF6B97, #FF4B80); cursor: pointer; }
+
+        /* Estilos da Linha do Tempo Inteligente */
+        .timeline-container { position: relative; padding-left: 20px; }
+        .timeline-line { position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--border-line); }
+        .timeline-gap-indicator { font-size: 0.7rem; font-weight: 700; color: var(--accent-blue); padding: 4px 0 12px 14px; position: relative; }
+        .timeline-gap-indicator::before { content: "⏱️"; position: absolute; left: -18px; background: var(--bg-card); font-size: 0.75rem; }
+        
+        .timeline-card { position: relative; background: var(--bg-card); border-radius: var(--radius-card); padding: 16px; margin-bottom: 12px; border: 1px solid var(--border-line); display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-lux); cursor: pointer; }
+        .timeline-badge { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; background: var(--bg-app); }
+        .timeline-main { flex: 1; }
+        .timeline-time { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
+        .timeline-title { font-size: 0.9rem; font-weight: 800; color: var(--text-dark); }
+        .timeline-details { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+        .timeline-del { background: none; border: none; font-size: 1.1rem; cursor: pointer; opacity: 0.3; padding: 10px; }
+
+        /* Modal de Edição Direta */
+        .edit-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); z-index: 20000; align-items: center; justify-content: center; padding: 20px; }
+        .edit-box { background: var(--bg-card); border-radius: var(--radius-max); width: 100%; max-width: 450px; padding: 24px; box-shadow: var(--shadow-lux); }
+
+        .ios-navbar { position: fixed; bottom: 24px; left: 24px; right: 24px; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); height: 76px; border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: space-around; padding: 0 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.06); border: 1px solid rgba(255,255,255,0.7); z-index: 9999; }
+        body.theme-dark .ios-navbar { background: rgba(30, 26, 29, 0.85); border-color: rgba(255,255,255,0.05); }
+        .nav-link { display: flex; flex-direction: column; align-items: center; border: none; background: transparent; cursor: pointer; color: var(--text-muted); width: 60px; }
+        .nav-link p { font-size: 0.65rem; font-weight: 800; margin-top: 3px; }
+        .nav-link.active { color: var(--accent-pink); }
+
+        .cron-banner { background: var(--text-dark); color: white; border-radius: var(--radius-card); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; display: none; }
+        .toast-notify { position: fixed; top: 20px; left: 20px; right: 20px; background: rgba(31, 26, 29, 0.95); color: white; padding: 14px; border-radius: var(--radius-card); font-size: 0.85rem; font-weight: 700; text-align: center; z-index: 30000; display: none; }
+    </style>
+</head>
+<body>
+    <div class="toast-notify" id="toastBox"></div>
+
+    <!-- Modal de Edição Avançada -->
+    <div class="edit-modal" id="editModal">
+        <div class="edit-box">
+            <h3 style="margin-bottom: 16px; font-weight: 800;">Editar Registro</h3>
+            <input type="hidden" id="editId">
+            <div class="lux-group"><label>Título</label><input type="text" id="editTitle"></div>
+            <div class="lux-group"><label>Descrição / Detalhes</label><input type="text" id="editDesc"></div>
+            <div class="lux-group"><label>Horário</label><input type="time" id="editTime"></div>
+            <div class="lux-group"><label>Data</label><input type="date" id="editDate"></div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn-submit" style="background: var(--text-muted);" onclick="fecharModalEdicao()">Cancelar</button>
+                <button class="btn-submit" onclick="salvarEdicaoItem()">Confirmar Alteração</button>
+            </div>
+        </div>
+    </div>
+
+    <header class="premium-header">
+        <div class="header-top">
+            <div class="baby-profile">
+                <div class="baby-avatar">👶</div>
+                <div class="baby-info">
+                    <h1>Isanote</h1>
+                    <div class="author-badge">Por Leandro Rocha</div>
+                </div>
+            </div>
+            <!-- Painel de Seleção de Tons (Fundo e Fonte) -->
+            <div class="theme-selector">
+                <div class="theme-dot" style="background: #FAF6F8;" onclick="mudarTomApp('light', this)"></div>
+                <div class="theme-dot" style="background: #1E1A1D;" onclick="mudarTomApp('dark', this)"></div>
+                <div class="theme-dot" style="background: #FFF0F3;" onclick="mudarTomApp('pink', this)"></div>
+                <div class="theme-dot" style="background: #F0F4FF;" onclick="mudarTomApp('blue', this)"></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="stat-banner">
+        <div class="stat-mini"><span>🍼</span><div class="stat-val" id="sbAlim">-</div><div class="stat-lbl">Última</div></div>
+        <div class="stat-mini"><span>😴</span><div class="stat-val" id="sbSono">0x</div><div class="stat-lbl">Sonecas</div></div>
+        <div class="stat-mini"><span>🩲</span><div class="stat-val" id="sbFralda">0</div><div class="stat-lbl">Fraldas</div></div>
+        <div class="stat-mini"><span>👕</span><div class="stat-val" id="sbRoupas">0</div><div class="stat-lbl">Roupas</div></div>
+    </div>
+
+    <main>
+        <section id="view-tracker" class="view-pane active">
+            <div class="cron-banner" id="cronBanner">
+                <div>
+                    <p style="font-size: 0.7rem; font-weight: 700; opacity: 0.8; text-transform: uppercase;">Soneca Ativa</p>
+                    <div id="cronTimeView" style="font-size: 1.3rem; font-weight: 800;">00:00:00</div>
+                </div>
+                <button class="selector-item" style="background: var(--accent-pink); color: white; border: none;" onclick="pararCronometro()">Finalizar</button>
+            </div>
+
+            <div class="lux-card">
+                <div class="lux-card-title">✨ Nova Atividade</div>
+                <div class="grid-options">
+                    <button class="opt-btn" data-act="mamada" onclick="abrirSubForm('mamada', this)"><div class="opt-icon-box">🍼</div><p>Mamar</p></button>
+                    <button class="opt-btn" data-act="sono" onclick="abrirSubForm('sono', this)"><div class="opt-icon-box">😴</div><p>Sono</p></button>
+                    <button class="opt-btn" data-act="fralda" onclick="abrirSubForm('fralda', this)"><div class="opt-icon-box">🩲</div><p>Fralda</p></button>
+                    <button class="opt-btn" data-act="banho" onclick="abrirSubForm('banho', this)"><div class="opt-icon-box">🛁</div><p>Banho</p></button>
+                    <button class="opt-btn" data-act="remedio" onclick="abrirSubForm('remedio', this)"><div class="opt-icon-box">💊</div><p>Remédio</p></button>
+                    <button class="opt-btn" data-act="vacina" onclick="abrirSubForm('vacina', this)"><div class="opt-icon-box">💉</div><p>Vacina</p></button>
+                    <button class="opt-btn" data-act="sintoma" onclick="abrirSubForm('sintoma', this)"><div class="opt-icon-box">🤒</div><p>Saúde</p></button>
+                    <button class="opt-btn" data-act="crescimento" onclick="abrirSubForm('crescimento', this)"><div class="opt-icon-box">📈</div><p>Medidas</p></button>
+                    <button class="opt-btn" data-act="roupa" onclick="abrirSubForm('roupa', this)"><div class="opt-icon-box">👕</div><p>Roupa</p></button>
+                    <button class="opt-btn" data-act="estimulo" onclick="abrirSubForm('estimulo', this)"><div class="opt-icon-box">🦘</div><p>Estímulos</p></button>
+                    <button class="opt-btn" data-act="foto" onclick="abrirSubForm('foto', this)"><div class="opt-icon-box">📸</div><p>Registro</p></button>
+                    <!-- Nova categoria adicionada aqui -->
+                    <button class="opt-btn" data-act="outros" onclick="abrirSubForm('outros', this)"><div class="opt-icon-box">🌟</div><p>Outros</p></button>
+                </div>
+
+                <div class="panel-lux" id="luxFormPanel">
+                    <h3 id="panelHeader" style="font-size: 0.95rem; font-weight: 800; margin-bottom: 16px;">Detalhes</h3>
+                    
+                    <div id="sub-mamada" class="form-block" style="display:none;">
+                        <div class="lux-group">
+                            <label>Tipo</label>
+                            <select id="fMamaTipo"><option value="Peito Materno">Peito Materno</option><option value="Fórmula">Fórmula Infantil</option></select>
+                        </div>
+                        <div class="lux-group"><label>Minutos / ML</label><input type="number" id="fMamaQtd" placeholder="Ex: 15 ou 120"></div>
+                    </div>
+
+                    <div id="sub-sono" class="form-block" style="display:none;">
+                        <button class="btn-submit" style="background: var(--accent-blue); margin-bottom: 12px;" onclick="iniciarCronometro()">⏱️ Iniciar Monitoramento</button>
+                        <div class="lux-group"><label>Duração Manual (min)</label><input type="number" id="fSonoMin" placeholder="Ex: 45"></div>
+                    </div>
+
+                    <div id="sub-fralda" class="form-block" style="display:none;">
+                        <div class="lux-group">
+                            <label>Status</label>
+                            <select id="fFraldaTipo"><option value="Xixi 🟡">Xixi 🟡</option><option value="Cocô 🟤">Cocô 🟤</option><option value="Xixi e Cocô 🟢">Xixi e Cocô 🟢</option></select>
+                        </div>
+                    </div>
+
+                    <div id="sub-banho" class="form-block" style="display:none;"><div class="lux-group"><label>Duração (min)</label><input type="number" id="fBanhoMin" value="10"></div></div>
+                    <div id="sub-remedio" class="form-block" style="display:none;"><div class="lux-group"><label>Remédio</label><input type="text" id="fMedNome"><label style="margin-top:8px">Dose</label><input type="text" id="fMedDose"></div></div>
+                    <div id="sub-vacina" class="form-block" style="display:none;"><div class="lux-group"><label>Nome da Vacina</label><input type="text" id="fVacinaNome"></div></div>
+                    <div id="sub-sintoma" class="form-block" style="display:none;"><div class="lux-group"><label>Febre (°C)</label><input type="number" step="0.1" id="fSintomaFebre"><label style="margin-top:8px">Notas</label><input type="text" id="fSintomaDesc"></div></div>
+                    <div id="sub-crescimento" class="form-block" style="display:none;"><div class="lux-group"><label>Peso (Kg)</label><input type="number" step="0.001" id="fCrescPeso"><label style="margin-top:8px">Altura (Cm)</label><input type="number" step="0.1" id="fCrescAlt"></div></div>
+                    <div id="sub-roupa" class="form-block" style="display:none;"><div class="lux-group"><label>Motivo da Troca</label><input type="text" id="fRoupaMotivo" placeholder="Ex: Sujou / Roupa de sair"></div></div>
+                    <div id="sub-estimulo" class="form-block" style="display:none;"><div class="lux-group"><label>Atividade realizada</label><input type="text" id="fEstAtiv" placeholder="Ex: Tummy time / Leitura"></div></div>
+                    <div id="sub-foto" class="form-block" style="display:none;"><div class="lux-group"><label>Legenda do Momento</label><input type="text" id="fFotoLegenda" placeholder="Ex: Brincando com a mãe"></div></div>
+                    
+                    <!-- Novo Bloco de Formulário para Outras Atividades -->
+                    <div id="sub-outros" class="form-block" style="display:none;">
+                        <div class="lux-group">
+                            <label>O que ela está fazendo?</label>
+                            <input type="text" id="fOutrosAtiv" placeholder="Ex: Começou a engatinhar, Sorriu no espelho">
+                        </div>
+                    </div>
+
+                    <div class="lux-group"><label>Anotação Extra</label><input type="text" id="fNotaGeral"></div>
+                    <button class="btn-submit" onclick="concluirRegistro()">Salvar Atividade ✨</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-history" class="view-pane">
+            <div class="lux-card">
+                <div class="lux-card-title">🕒 Linha do Tempo Inteligente <span style="font-size:0.75rem; font-weight:400; color:var(--text-muted);">(Toque para editar)</span></div>
+                <div class="timeline-container">
+                    <div class="timeline-line"></div>
+                    <div id="streamBox"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <nav class="ios-navbar">
+        <button class="nav-link active" onclick="alternarAbas('tracker', this)"><span style="font-size:1.4rem">🍼</span><p>Tracker</p></button>
+        <button class="nav-link" onclick="alternarAbas('history', this)"><span style="font-size:1.4rem">📋</span><p>Registros</p></button>
+    </nav>
+<script>
+    let log = JSON.parse(localStorage.getItem('isanote_db') || '[]');
+    let currentMode = null;
+    let clockInterval = null;
+    let clockStartTime = null;
+
+    function initApp() {
+        refreshHistoryView();
+        refreshDashboard();
+        verificarClockAtivo();
+        const localTheme = localStorage.getItem('isanote_theme') || 'light';
+        document.body.className = localTheme === 'light' ? '' : 'theme-' + localTheme;
+        
+        document.querySelectorAll('.theme-dot').forEach(d => {
+            if(localTheme === 'light' && d.style.backgroundColor === 'rgb(250, 246, 248)') d.classList.add('active');
+            if(localTheme === 'dark' && d.style.backgroundColor === 'rgb(30, 26, 29)') d.classList.add('active');
+            if(localTheme === 'pink' && d.style.backgroundColor === 'rgb(255, 240, 243)') d.classList.add('active');
+            if(localTheme === 'blue' && d.style.backgroundColor === 'rgb(240, 244, 255)') d.classList.add('active');
+        });
+    }
+
+    function mudarTomApp(theme, element) {
+        document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active'));
+        if(element) element.classList.add('active');
+        document.body.className = theme === 'light' ? '' : 'theme-' + theme;
+        localStorage.setItem('isanote_theme', theme);
+    }
+
+    function alternarAbas(aba, elemento) {
+        document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+        document.querySelectorAll('.view-pane').forEach(v => v.classList.remove('active'));
+        elemento.classList.add('active');
+        document.getElementById('view-' + aba).classList.add('active');
+        if (aba === 'history') refreshHistoryView();
+    }
+
+    function abrirSubForm(act, elemento) {
+        document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+        if (currentMode === act) { document.getElementById('luxFormPanel').style.display = 'none'; currentMode = null; return; }
+        elemento.classList.add('selected'); currentMode = act;
+        document.getElementById('luxFormPanel').style.display = 'block';
+        document.querySelectorAll('.form-block').forEach(b => b.style.display = 'none');
+        document.getElementById('sub-' + act).style.display = 'block';
+    }
+
+    function concluirRegistro() {
+        if (!currentMode) return;
+        const agora = new Date();
+        let titulo = '', desc = '';
+
+        if (currentMode === 'mamada') {
+            titulo = `Alimentação: ${document.getElementById('fMamaTipo').value}`; desc = `${document.getElementById('fMamaQtd').value || '0'} min/ml.`;
+        } else if (currentMode === 'sono') {
+            titulo = `Registro de Sono`; desc = `Duração: ${document.getElementById('fSonoMin').value || '0'} minutos.`;
+        } else if (currentMode === 'fralda') {
+            titulo = `Troca de Fralda`; desc = `Condição: ${document.getElementById('fFraldaTipo').value}`;
+        } else if (currentMode === 'banho') {
+            titulo = `Banho 🛁`; desc = `Duração de ${document.getElementById('fBanhoMin').value} min.`;
+        } else if (currentMode === 'remedio') {
+            titulo = `Medicamento: ${document.getElementById('fMedNome').value}`; desc = `Dose: ${document.getElementById('fMedDose').value}`;
+        } else if (currentMode === 'vacina') {
+            titulo = `Vacinação 💉`; desc = `Vacina: ${document.getElementById('fVacinaNome').value}`;
+        } else if (currentMode === 'sintoma') {
+            titulo = `Saúde / Sintomas 🤒`; desc = `Temp: ${document.getElementById('fSintomaFebre').value}°C | Obs: ${document.getElementById('fSintomaDesc').value}`;
+        } else if (currentMode === 'crescimento') {
+            titulo = `Evolução`; desc = `Peso: ${document.getElementById('fCrescPeso').value} Kg | Altura: ${document.getElementById('fCrescAlt').value} Cm`;
+        } else if (currentMode === 'roupa') {
+            titulo = `Troca de Roupa 👕`; desc = `Motivo: ${document.getElementById('fRoupaMotivo').value || 'Rotina'}`;
+        } else if (currentMode === 'estimulo') {
+            titulo = `Estímulos & Desenvolvimento 🦘`; desc = `Foco: ${document.getElementById('fEstAtiv').value}`;
+        } else if (currentMode === 'foto') {
+            titulo = `Momento Marcante 📸`; desc = `${document.getElementById('fFotoLegenda').value}`;
+        } else if (currentMode === 'outros') {
+            // Lógica para salvar a nova categoria
+            titulo = `Atividade: ${document.getElementById('fOutrosAtiv').value || 'Outros'}`; 
+            desc = `Registro de momento geral.`;
+        }
+
+        const notaExtra = document.getElementById('fNotaGeral').value;
+        if (notaExtra) desc += ` - [Anotação: ${notaExtra}]`;
+
+        const horaFormatada = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const ano = agora.getFullYear(), mes = String(agora.getMonth()+1).padStart(2,'0'), dia = String(agora.getDate()).padStart(2,'0');
+
+        log.push({
+            id: Date.now().toString(), tipo: currentMode, titulo: titulo, desc: desc,
+            hora: horaFormatada, dataRaw: `${ano}-${mes}-${dia}`, timestamps: agora.getTime()
+        });
+
+        salvarEAtualizar();
+        limparInputs();
+        popToast('✅ Atividade salva!');
+    }
+
+    function limparInputs() {
+        document.getElementById('luxFormPanel').style.display = 'none';
+        document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+        document.getElementById('fNotaGeral').value = '';
+        document.getElementById('fOutrosAtiv').value = '';
+        currentMode = null;
+    }
+
+    function salvarEAtualizar() {
+        log.sort((a, b) => b.timestamps - a.timestamps);
+        localStorage.setItem('isanote_db', JSON.stringify(log));
+        refreshDashboard();
+        refreshHistoryView();
+    }
+
+    function refreshHistoryView() {
+        const container = document.getElementById('streamBox');
+        if (log.length === 0) { container.innerHTML = '<p style="text-align:center; padding:30px; font-size:0.8rem; color:var(--text-muted)">Sem registros por enquanto.</p>'; return; }
+
+        // Mapeamento de ícones incluindo a nova categoria 'outros'
+        const icones = { mamada: '🍼', sono: '😴', fralda: '🩲', banho: '🛁', remedio: '💊', vacina: '💉', sintoma: '🤒', crescimento: '📈', roupa: '👕', estimulo: '🦘', foto: '📸', outros: '🌟' };
+        let html = '';
+        
+        for (let i = 0; i < log.length; i++) {
+            const item = log[i];
+            
+            if (i > 0) {
+                const diffMs = log[i-1].timestamps - item.timestamps;
+                const diffMinutosTotal = Math.floor(diffMs / 60000);
+                const hrs = Math.floor(diffMinutosTotal / 60);
+                const mins = diffMinutosTotal % 60;
+                let textoIntervalo = hrs > 0 ? `${hrs}h ${mins}m` : `${mins} min`;
+                html += `<div class="timeline-gap-indicator">Passaram-se ${textoIntervalo} até a próxima atividade</div>`;
+            }
+
+            html += `
+            <div class="timeline-card" onclick="abrirModalEdicao('${item.id}', event)">
+                <div class="timeline-badge">${icones[item.tipo] || '📌'}</div>
+                <div class="timeline-main">
+                    <div class="timeline-time">${item.hora} - ${item.dataRaw.split('-').reverse().join('/')}</div>
+                    <div class="timeline-title">${item.titulo}</div>
+                    <div class="timeline-details">${item.desc}</div>
+                </div>
+                <button class="timeline-del" onclick="apagarLog('${item.id}', event)">🗑</button>
+            </div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function abrirModalEdicao(id, event) {
+        if(event.target.classList.contains('timeline-del')) return;
+        const item = log.find(i => i.id === id);
+        if(!item) return;
+
+        document.getElementById('editId').value = item.id;
+        document.getElementById('editTitle').value = item.titulo;
+        document.getElementById('editDesc').value = item.desc;
+        document.getElementById('editTime').value = item.hora;
+        document.getElementById('editDate').value = item.dataRaw;
+        document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function fecharModalEdicao() { document.getElementById('editModal').style.display = 'none'; }
+
+    function salvarEdicaoItem() {
+        const id = document.getElementById('editId').value;
+        const item = log.find(i => i.id === id);
+        if(item) {
+            item.titulo = document.getElementById('editTitle').value;
+            item.desc = document.getElementById('editDesc').value;
+            item.hora = document.getElementById('editTime').value;
+            item.dataRaw = document.getElementById('editDate').value;
+            
+            const [ano, mes, dia] = item.dataRaw.split('-');
+            const [hora, min] = item.hora.split(':');
+            item.timestamps = new Date(ano, mes-1, dia, hora, min).getTime();
+            
+            salvarEAtualizar();
+            fecharModalEdicao();
+            popToast('✏️ Alteração salva com sucesso!');
+        }
+    }
+
+    function apagarLog(id, event) {
+        event.stopPropagation();
+        log = log.filter(i => i.id !== id);
+        salvarEAtualizar();
+    }
+
+    function refreshDashboard() {
+        const hojeYMD = new Date().toISOString().split('T')[0];
+        const logsHoje = log.filter(i => i.dataRaw === hojeYMD);
+
+        document.getElementById('sbFralda').textContent = logsHoje.filter(i => i.tipo === 'fralda').length;
+        document.getElementById('sbRoupas').textContent = logsHoje.filter(i => i.tipo === 'roupa').length;
+        const ultimaAlim = log.find(i => i.tipo === 'mamada');
+        document.getElementById('sbAlim').textContent = ultimaAlim ? ultimaAlim.hora : '--:--';
+        document.getElementById('sbSono').textContent = `${logsHoje.filter(i => i.tipo === 'sono').length}x`;
+    }
+
+    function popToast(msg) {
+        const b = document.getElementById('toastBox'); b.textContent = msg; b.style.display = 'block';
+        setTimeout(() => b.style.display = 'none', 2500);
+    }
+
+    function iniciarCronometro() {
+        clockStartTime = Date.now(); localStorage.setItem('isanote_clock', clockStartTime);
+        document.getElementById('luxFormPanel').style.display = 'none'; verificarClockAtivo();
+    }
+
+    function verificarClockAtivo() {
+        const ativo = localStorage.getItem('isanote_clock');
+        if (ativo) {
+            clockStartTime = parseInt(ativo); document.getElementById('cronBanner').style.display = 'flex';
+            clearInterval(clockInterval);
+            clockInterval = setInterval(() => {
+                const dif = Date.now() - clockStartTime;
+                const h = String(Math.floor(dif / 3600000)).padStart(2, '0');
+                const m = String(Math.floor((dif % 3600000) / 60000)).padStart(2, '0');
+                const s = String(Math.floor((dif % 60000) / 1000)).padStart(2, '0');
+                document.getElementById('cronTimeView').textContent = `${h}:${m}:${s}`;
+            }, 1000);
+        } else { document.getElementById('cronBanner').style.display = 'none'; }
+    }
+
+    function pararCronometro() {
+        clearInterval(clockInterval); const tempoTotal = Date.now() - clockStartTime;
+        const minCalc = Math.round(tempoTotal / 60000); localStorage.removeItem('isanote_clock');
+        document.getElementById('cronBanner').style.display = 'none';
+        const agora = new Date();
+
+        log.push({
+            id: Date.now().toString(), tipo: 'sono', titulo: 'Soneca Cronometrada ⏱️', desc: `O bebê dormiu por ${minCalc} minutos.`,
+            hora: agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), dataRaw: agora.toISOString().split('T')[0], timestamps: agora.getTime()
+        });
+        salvarEAtualizar(); popToast('😴 Sono gravado com sucesso!');
+    }
+
+    window.onload = initApp;
+</script>
+</body>
+</html>
